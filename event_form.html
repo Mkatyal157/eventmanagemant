@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_class %}bg-cover{% endblock %}
+
+{% block extra_head %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const imgs = [
+    "{% static 'images/event_bg1.jpg' %}",
+    "{% static 'images/event_bg2.jpg' %}",
+    "{% static 'images/event_bg3.jpg' %}"
+  ];
+  const chosen = imgs[Math.floor(Math.random()*imgs.length)];
+  document.body.style.backgroundImage = "url('" + chosen + "')";
+  document.body.style.backgroundRepeat = "no-repeat";
+  document.body.style.backgroundPosition = "center center";
+  document.body.style.backgroundAttachment = "fixed";
+  document.body.style.backgroundSize = "cover";
+});
+</script>
+
+<style>
+.card-glass {
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 16px;
+  padding: 30px;
+  color: #fff;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+}
+
+.card-glass h2 {
+  font-weight: 700;
+  color: #f8f9fa;
+}
+
+.form-control, .form-select {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #f8f9fa;
+}
+
+.btn-brand {
+  background: linear-gradient(90deg, #6a11cb, #2575fc);
+  border: none;
+  font-weight: bold;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 18px;
+}
+
+.btn-brand:hover {
+  background: linear-gradient(90deg, #2575fc, #6a11cb);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card-glass">
+    <h2 class="mb-4">{% if form.instance.pk %}Edit Event{% else %}Create Event{% endif %}</h2>
+
+    {# --- TOP ERRORS --- #}
+    {% if form.errors or images_form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please fix the errors below.</strong>
+      </div>
+    {% endif %}
+
+    <!-- ✅ Dynamic form rendering (all fields) -->
+    <form method="post" enctype="multipart/form-data"
+          action="{% if form.instance.pk %}{% url 'update_event' form.instance.pk %}{% else %}{% url 'create_event' %}{% endif %}"
+          class="row g-3">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="col-md-6">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}
+            <div class="form-text text-light">{{ field.help_text }}</div>
+          {% endif %}
+          {% if field.errors %}
+            <div class="text-danger small">{{ field.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <!-- ✅ Event Images -->
+      <div class="col-md-6">
+        {{ images_form.images.label_tag }} {{ images_form.images }}
+        <div class="form-text text-light">Upload up to 5 photos (JPEG/PNG)</div>
+        {% if images_form.images.errors %}
+          <div class="text-danger small">{{ images_form.images.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-brand">Save</button>
+        <a class="btn btn-outline-light ms-2" href="{% url 'event_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

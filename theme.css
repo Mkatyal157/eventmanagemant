@@ -1,0 +1,34 @@
+/* ----- Dark Theme (default) ----- */
+body {
+  background: #121212;
+  color: #ffffff;
+  transition: background 0.5s, color 0.5s;
+}
+.card-glass {
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+}
+
+/* ----- Light Theme ----- */
+body.light-theme {
+  background: #f8f9fa;
+  color: #212529;
+}
+body.light-theme .card-glass {
+  background: rgba(255,255,255,0.9);
+  color: #000;
+}
+
+/* ----- Party Mode ----- */
+body.party-mode {
+  background: url('/static/images/party-bg.gif') center/cover no-repeat fixed;
+  animation: partyColors 3s infinite;
+}
+
+@keyframes partyColors {
+  0% { background-color: #ff0057; }
+  25% { background-color: #ff7b00; }
+  50% { background-color: #00ff85; }
+  75% { background-color: #007bff; }
+  100% { background-color: #ff00f2; }
+}

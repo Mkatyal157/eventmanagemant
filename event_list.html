@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_class %}bg-cover{% endblock %}
+
+{% block extra_head %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const imgs = [
+    "{% static 'images/event_bg1.jpg' %}",
+    "{% static 'images/event_bg2.jpg' %}",
+    "{% static 'images/event_bg3.jpg' %}"
+  ];
+  const chosen = imgs[Math.floor(Math.random()*imgs.length)];
+  document.body.style.background = `url('${chosen}') no-repeat center center/cover`;
+});
+</script>
+
+<style>
+/* Glass card style */
+.surface {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 25px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  color: white;
+}
+
+h2 {
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 25px;
+  text-shadow: 1px 1px 8px rgba(0,0,0,0.6);
+}
+
+/* Form controls glass style */
+.filter-bar .form-control,
+.filter-bar .form-select {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+}
+.filter-bar .form-control::placeholder {
+  color: #e5e5e5;
+}
+.filter-bar option {
+  color: #000; /* dropdown text black */
+}
+
+/* Event list glass effect */
+.list-group-item {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  color: #fff;
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.list-group-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+
+/* Links inside cards */
+.list-group-item a {
+  color: #fff;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+.list-group-item a:hover {
+  text-decoration: underline;
+}
+
+/* Muted text */
+.text-muted {
+  color: #ddd !important;
+}
+
+/* Badge */
+.badge {
+  font-size: 0.8rem;
+}
+
+/* Empty state */
+.list-group-item.empty {
+  text-align: center;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="surface p-4 mb-4">
+  <h2 class="mb-3">✨ Events ✨</h2>
+
+  <form class="row g-2 mb-3 filter-bar" method="get">
+    <div class="col-md-6">
+      <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="Search title/location">
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="when">
+        <option value="">All</option>
+        <option value="upcoming" {% if request.GET.when == 'upcoming' %}selected{% endif %}>Upcoming</option>
+        <option value="past" {% if request.GET.when == 'past' %}selected{% endif %}>Past</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-light w-100"><i class="bi bi-funnel"></i> Filter</button>
+    </div>
+  </form>
+
+  <ul class="list-group">
+    {% for e in events %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{% url 'event_detail' e.id %}" class="fw-bold">{{ e.title }}</a>
+          {% if e.is_private %}<span class="badge bg-warning text-dark ms-2">Private</span>{% endif %}
+          <br><small class="text-muted"><i class="bi bi-geo-alt"></i> {{ e.location|default:"—" }}</small>
+        </div>
+        <div class="text-end">
+          <small class="text-muted">
+            <i class="bi bi-calendar-event"></i>
+            {{ e.date }} {{ e.time }}
+          </small>
+        </div>
+      </li>
+    {% empty %}
+      <li class="list-group-item empty">No events found.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

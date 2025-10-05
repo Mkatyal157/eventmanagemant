@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Background setup */
+  body {
+    background: url("https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2") no-repeat center center fixed;
+    background-size: cover;
+  }
+  .overlay {
+    background: rgba(0, 0, 0, 0.6);
+    min-height: 100vh;
+    padding: 50px 0;
+  }
+  .booking-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    color: white;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .booking-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  }
+  .btn-primary {
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+    border: none;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(45deg, #2575fc, #6a11cb);
+  }
+</style>
+
+<div class="overlay">
+  <div class="container">
+    <h2 class="mb-5 text-center fw-bold text-white">🎟️ My Bookings</h2>
+
+    <!-- ✅ Success popup (Django messages) -->
+    {% if messages %}
+      <script>
+        document.addEventListener("DOMContentLoaded", function() {
+          {% for message in messages %}
+            alert("{{ message|escapejs }}");
+          {% endfor %}
+        });
+      </script>
+    {% endif %}
+
+    <div class="row justify-content-center">
+      {% for booking in bookings %}
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card booking-card shadow-lg border-0">
+          <div class="card-body">
+            <h5 class="card-title fw-bold">
+              <i class="bi bi-music-note-beamed"></i> {{ booking.event.title }}
+            </h5>
+            <p class="card-text mb-1">
+              <i class="bi bi-person-circle"></i> <strong>Booked By:</strong> {{ booking.user.username }}
+            </p>
+            <p class="card-text mb-1">
+              <i class="bi bi-ticket-perforated"></i> <strong>Tickets:</strong> {{ booking.tickets }}
+            </p>
+            <p class="card-text">
+              <i class="bi bi-calendar-event"></i> <strong>Date:</strong> {{ booking.event.date }}
+            </p>
+            <a href="{% url 'event_detail' booking.event.id %}" class="btn btn-primary w-100">
+              View Event
+            </a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-center text-white">No bookings yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

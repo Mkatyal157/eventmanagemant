@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_class %}bg-cover{% endblock %}
+
+{% block extra_head %}
+<style>
+  body {
+    background: url("{% static 'images/profile_bg.jpg' %}") no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .profile-card {
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2.5rem;
+    max-width: 420px;
+    margin: 5% auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    text-align: center;
+    color: white;
+  }
+
+  .profile-card img {
+    border: 3px solid rgba(255, 255, 255, 0.6);
+    margin-bottom: 1rem;
+  }
+
+  .profile-card h2 {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .profile-card small {
+    opacity: 0.9;
+    font-size: 0.9rem;
+  }
+
+  .btn-logout {
+    background: linear-gradient(45deg, #ff4d4d, #cc0000);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    padding: 0.6rem 1.5rem;
+    font-weight: 500;
+    margin-top: 1.2rem;
+    transition: transform 0.2s ease;
+  }
+
+  .btn-logout:hover {
+    transform: scale(1.05);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="profile-card">
+    <img src="{% static 'images/default-avatar.png' %}" 
+         alt="Profile Picture" 
+         class="rounded-circle" width="110" height="110">
+
+    <h2>Hello, {{ user.username }}</h2>
+    <small>Email: {{ user.email }}</small>
+
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-logout">Logout</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Fullscreen background (use user’s uploaded image or fallback) -->
+<div class="event-hero" style="background-image: url('/static/images/concert.jpg');">
+  <div class="overlay">
+    <div class="glass-card">
+      <h2 class="text-center">🎉 Create Event</h2>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Title -->
+        <div class="mb-3">
+          {{ form.title.label_tag }}
+          {{ form.title }}
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+          {{ form.description.label_tag }}
+          {{ form.description }}
+        </div>
+
+        <!-- Date -->
+        <div class="mb-3">
+          {{ form.date.label_tag }}
+          {{ form.date }}
+        </div>
+
+        <!-- Time -->
+        <div class="mb-3">
+          {{ form.time.label_tag }}
+          {{ form.time }}
+          <small class="form-text text-light">Select time (AM/PM included)</small>
+        </div>
+
+        <!-- Location -->
+        <div class="mb-3">
+          {{ form.location.label_tag }}
+          {{ form.location }}
+        </div>
+
+        <!-- Image URL -->
+        <div class="mb-3">
+          {{ form.image_url.label_tag }}
+          {{ form.image_url }}
+        </div>
+
+        <!-- Private Event -->
+        <div class="form-check mb-3">
+          {{ form.is_private }}
+          {{ form.is_private.label_tag }}
+        </div>
+
+        <!-- Max Attendees -->
+        <div class="mb-3">
+          {{ form.max_attendees.label_tag }}
+          {{ form.max_attendees }}
+        </div>
+
+        <!-- Paid/Free -->
+        <div class="form-check mb-3">
+          {{ form.is_paid }}
+          {{ form.is_paid.label_tag }}
+        </div>
+
+        <!-- Ticket Price (toggle) -->
+        <div class="mb-3" id="ticketPriceWrapper" style="display:none;">
+          {{ form.ticket_price.label_tag }}
+          {{ form.ticket_price }}
+          <small class="form-text text-light">Enter price if paid, else 0.</small>
+        </div>
+
+        <!-- Category -->
+        <div class="mb-3">
+          {{ form.category.label_tag }}
+          {{ form.category }}
+        </div>
+
+        <!-- Mode -->
+        <div class="mb-3">
+          {{ form.mode.label_tag }}
+          {{ form.mode }}
+        </div>
+
+        <!-- Registration Deadline -->
+        <div class="mb-3">
+          {{ form.registration_deadline.label_tag }}
+          {{ form.registration_deadline }}
+          <small class="form-text text-light">Last date users can register</small>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-submit">Create Event</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Fullscreen background */
+.event-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay {
+  background: rgba(0, 0, 0, 0.55);
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Glass card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 15px;
+  padding: 30px;
+  width: 500px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  color: white;
+}
+.glass-card h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+/* Button */
+.btn-submit {
+  background: linear-gradient(90deg, #28a745, #20c997);
+  border: none;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.btn-submit:hover {
+  background: linear-gradient(90deg, #20c997, #28a745);
+  transform: translateY(-2px);
+}
+
+/* Inputs */
+input, select, textarea {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+  color: #000 !important;
+}
+::placeholder {
+  color: #555 !important;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const isPaidCheckbox = document.getElementById("id_is_paid");
+  const ticketPriceWrapper = document.getElementById("ticketPriceWrapper");
+  const ticketPriceInput = document.getElementById("id_ticket_price");
+
+  function togglePrice() {
+    if (isPaidCheckbox.checked) {
+      ticketPriceWrapper.style.display = "block";
+      if (ticketPriceInput.value === "0" || ticketPriceInput.value === "")
+        ticketPriceInput.value = "";
+    } else {
+      ticketPriceWrapper.style.display = "none";
+      ticketPriceInput.value = "0";
+    }
+  }
+
+  isPaidCheckbox.addEventListener("change", togglePrice);
+  togglePrice();
+});
+</script>
+{% endblock %}

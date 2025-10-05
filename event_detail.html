@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="event-hero" style="background-image: url('{{ bg_image|default:"/static/images/default_event.jpg" }}');">
+  <div class="overlay">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <!-- Glass wrapper -->
+          <div class="glass-card p-4">
+            <!-- Hero content -->
+            <div class="text-center mb-4">
+              <h1 class="event-title">{{ event.title }}</h1>
+              <p class="event-sub"><i class="bi bi-calendar-event"></i> {{ event.date }} at {{ event.time }}</p>
+              <p class="event-sub"><i class="bi bi-geo-alt"></i> {{ event.location }}</p>
+            </div>
+
+            <div class="row g-4">
+              <!-- Left: About + Booking -->
+              <div class="col-lg-8">
+                <div class="glass-subcard mb-3 p-3">
+                  <h5>About this event</h5>
+                  <p class="mb-0">{{ event.description|linebreaksbr }}</p>
+                </div>
+
+                <!-- Booking Section -->
+                <div class="glass-subcard p-3">
+                  <h4 class="text-center mb-3">🎟️ Book Your Spot</h4>
+
+                  <!-- 🚨 Error / success message area -->
+                  <div id="bookingMessage" class="alert d-none"></div>
+
+                  {% if request.user == event.created_by %}
+                    <div class="alert alert-warning text-center">
+                      ⚠️ You are the creator of this event. You cannot book it.
+                    </div>
+                  {% elif event.attendees_count >= event.max_participants %}
+                    <div class="alert alert-danger text-center">
+                      🚫 Event is full. No more bookings allowed.
+                    </div>
+                  {% elif request.user.is_authenticated %}
+                    <form id="bookingForm" method="post">
+                      {% csrf_token %}
+                      <div class="mb-3">
+                        <label for="id_full_name"><i class="bi bi-person"></i> Full Name</label>
+                        {{ booking_form.full_name }}
+                      </div>
+                      <div class="mb-3">
+                        <label for="id_phone"><i class="bi bi-telephone"></i> Phone</label>
+                        {{ booking_form.phone }}
+                      </div>
+                      <div class="mb-3">
+                        <label for="id_tickets"><i class="bi bi-ticket"></i> Tickets</label>
+                        {{ booking_form.tickets }}
+                      </div>
+
+                      <p><strong>Total Price:</strong> ₹<span id="price">0</span></p>
+                      <button type="submit" class="btn-book">✅ Confirm Booking</button>
+                    </form>
+                  {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-light w-100">
+                      Login to Book Event
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Right: Event Details + Attendance -->
+              <div class="col-lg-4">
+                <div class="glass-subcard p-3 mb-3">
+                  <h6 class="mb-2">📌 Event Details</h6>
+                  <div class="small"><i class="bi bi-calendar-event"></i> {{ event.date }} {{ event.time }}</div>
+                  <div class="small"><i class="bi bi-geo-alt"></i> {{ event.location }}</div>
+                  <div class="small"><i class="bi bi-person-badge"></i> Host: {{ event.created_by.username }}</div>
+                  {% if event.is_private %}
+                    <div class="small mt-2"><span class="badge bg-warning text-dark">Private</span></div>
+                  {% endif %}
+                </div>
+
+                <div class="glass-subcard p-3">
+                  <h6 class="mb-2">👥 Attendance</h6>
+                  <small>Attendees ({{ event.attendees_count }}/{{ event.max_participants }})</small>
+                  <ul class="mt-2 ps-3">
+                    {% for booking in event.bookings.all %}
+                      {% if booking.status == "CONFIRMED" %}
+                        <li>{{ booking.full_name }} ({{ booking.tickets }} tickets)</li>
+                      {% endif %}
+                    {% empty %}
+                      <li>No attendees yet.</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </div>
+            </div> <!-- row -->
+          </div> <!-- glass-card -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.event-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.overlay {
+  background: rgba(0, 0, 0, 0.6);
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 40px 0;
+}
+.glass-card {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 18px;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  color: #fff;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.5);
+}
+.glass-subcard {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+.event-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+.event-sub {
+  font-size: 1.1rem;
+}
+.btn-book {
+  background: linear-gradient(90deg, #6a11cb, #2575fc);
+  border: none;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.btn-book:hover {
+  background: linear-gradient(90deg, #2575fc, #6a11cb);
+  transform: translateY(-2px);
+}
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const ticketInput = document.getElementById("id_tickets");
+    const priceDisplay = document.getElementById("price");
+    const isPaid = {{ event.is_paid|yesno:"true,false" }};
+    const pricePerTicket = {{ event.ticket_price|default:0 }};
+    const messageBox = document.getElementById("bookingMessage");
+
+    // ✅ Update total price live
+    function updatePrice() {
+      let tickets = parseInt(ticketInput.value) || 0;
+      priceDisplay.textContent = isPaid ? tickets * pricePerTicket : 0;
+    }
+    if (ticketInput) {
+      ticketInput.addEventListener("input", updatePrice);
+      updatePrice();
+    }
+
+    // ✅ Handle form submit
+    const form = document.getElementById("bookingForm");
+    if (form) {
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const formData = {
+          full_name: document.getElementById("id_full_name").value,
+          phone: document.getElementById("id_phone").value,
+          tickets: document.getElementById("id_tickets").value
+        };
+
+        fetch("{% url 'api_book_event' event.id %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          body: JSON.stringify(formData)
+        })
+        .then(res => res.json())
+        .then(data => {
+          messageBox.classList.remove("d-none", "alert-success", "alert-danger");
+          if (data.success) {
+            messageBox.classList.add("alert", "alert-success");
+            messageBox.innerHTML = data.message;
+            setTimeout(() => window.location.href = "{% url 'my_bookings' %}", 1500);
+          } else {
+            messageBox.classList.add("alert", "alert-danger");
+            messageBox.innerHTML = data.error || "❌ Something went wrong.";
+          }
+        })
+        .catch(() => {
+          messageBox.classList.remove("d-none");
+          messageBox.classList.add("alert", "alert-danger");
+          messageBox.innerHTML = "❌ Server error.";
+        });
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="my-events-hero" style="background-image: url('{% static "images/event_bg1.jpg" %}');">
+  <div class="overlay">
+    <div class="container py-4">
+      <h2 class="mb-4 text-center text-light">📌 My Events</h2>
+
+      {% if created_events %}
+        <div class="row">
+          {% for event in created_events %}
+            <div class="col-md-6 mb-4">
+              <div class="glass-card p-3 shadow-sm">
+                <h5 class="card-title">{{ event.title }}</h5>
+                <p class="card-text">
+                  <i class="bi bi-calendar-event"></i> {{ event.date }} at {{ event.time }}<br>
+                  <i class="bi bi-geo-alt"></i> {{ event.location }}
+                </p>
+                
+                <!-- Attendees (ticket-based) -->
+                <p>
+                  👥 Attendees: {{ event.attendees_count }}/{{ event.max_participants }}
+                </p>
+                <ul>
+                  {% for booking in event.bookings.all %}
+                    {% if booking.status == "CONFIRMED" %}
+                      <li>{{ booking.full_name }} ({{ booking.tickets }} tickets)</li>
+                    {% endif %}
+                  {% empty %}
+                    <li>No attendees yet.</li>
+                  {% endfor %}
+                </ul>
+
+                <!-- Edit/Delete buttons -->
+                <a href="{% url 'update_event' event.id %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                <a href="{% url 'delete_event' event.id %}" class="btn btn-danger btn-sm">🗑️ Delete</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-light">You haven’t created any events yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+.my-events-hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.overlay {
+  background: rgba(0, 0, 0, 0.6);
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px 0;
+}
+.glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: white;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+</style>
+{% endblock %}

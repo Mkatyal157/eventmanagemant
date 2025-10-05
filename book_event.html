@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="overlay">
+  <div class="container">
+    <div class="booking-card p-4">
+      <h2 class="mb-4 text-center">🎟️ Book Your Spot</h2>
+
+      <form method="POST" id="bookingForm">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <!-- Total Price -->
+        <p><strong>Total Price:</strong> ₹<span id="totalPrice">0</span></p>
+
+        <button type="submit" class="btn btn-success w-100">✅ Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const ticketsInput = document.getElementById("id_tickets");
+  const totalPrice = document.getElementById("totalPrice");
+
+  // ✅ Use backend values
+  const isPaid = {{ event.is_paid|yesno:"true,false" }};
+  const pricePerTicket = {{ event.ticket_price|default:0 }};
+
+  function updatePrice() {
+    let tickets = parseInt(ticketsInput.value) || 0;
+    if (!isPaid) {
+      totalPrice.innerText = 0;   // Free event → always ₹0
+    } else {
+      totalPrice.innerText = tickets * pricePerTicket;
+    }
+  }
+
+  ticketsInput.addEventListener("input", updatePrice);
+  updatePrice();
+
+  // ✅ Handle booking via AJAX
+  document.getElementById("bookingForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    fetch("{% url 'book_event' event.id %}", {
+      method: "POST",
+      body: new FormData(this),
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        window.location.href = "{% url 'my_bookings' %}";
+      } else {
+        alert(data.error || "❌ Something went wrong.");
+      }
+    })
+    .catch(() => alert("❌ Server error."));
+  });
+});
+</script>
+
+<style>
+.overlay { background: rgba(0,0,0,0.6); min-height:100vh; padding:50px 0; }
+.booking-card { background: rgba(255,255,255,0.15); border-radius:12px; color:white; backdrop-filter:blur(10px); }
+</style>
+{% endblock %}
